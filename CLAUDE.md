@@ -148,6 +148,15 @@ La tabla `catalogos` (`id`, `estado`, `municipio`) tiene las 32 entidades y 2,47
 
 ---
 
+## Fechas de calendario y edad
+
+- **`src/lib/edad.ts` es la ÚNICA fuente de `calcularEdad`.** El formulario (validación cruzada del paso 3 con «Soy menor de 18 años») y `/api/registro` (qué documentos exigir) la importan. No escribir copias locales: eran dos, divergieron, y la víspera del cumpleaños 18 el paso 3 exigía INE mientras el servidor exigía acta y respondía 400.
+  - **Toda fecha de calendario** (`"YYYY-MM-DD"` de un `<input type="date">`) se ancla con `"T12:00:00"` antes de comparar o calcular. Sin ancla, `new Date("YYYY-MM-DD")` es medianoche UTC y con getters locales cae al día anterior en México.
+  - **El código corre en dos zonas:** navegador en México y Vercel en UTC. Toda lógica que dependa de "qué día es hoy" deriva el día de `America/Mexico_City` explícitamente (`toLocaleDateString('en-CA', { timeZone: 'America/Mexico_City' })`, anclado igual), no del instante crudo. No dependemos de la variable `TZ` de Vercel.
+  - **Verificación:** `node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/verificar-edad.mts` corre la misma batería con `TZ=America/Mexico_City` y con `TZ=UTC`, y exige resultados idénticos. Debe pasar antes de dar por terminado cualquier cambio a `edad.ts`.
+
+---
+
 ## Pendientes / iteraciones futuras
 
 ### Limpieza de archivos huérfanos en Storage

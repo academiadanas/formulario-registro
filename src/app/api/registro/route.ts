@@ -13,6 +13,10 @@ import {
     verificarArchivosSubidos,
     type RutasDocumento,
 } from "@/lib/documentos-registro";
+// Edad exacta (respetando mes/día). La verdad sobre menor/adulto la decide el
+// servidor con fecha_nacimiento — nunca un flag que venga del cliente. Es la
+// misma función que usa el formulario, para que ambos den el mismo número.
+import { calcularEdad } from "@/lib/edad";
 
 // La promoción de documentos corre dentro de esta petición (con su propio
 // tope de 20 s). Se fija el máximo explícito para no depender de la
@@ -31,18 +35,6 @@ function toTitleCase(str: string): string {
         .split(' ')
         .map(word => word.charAt(0).toUpperCase() + word.slice(1))
         .join(' ');
-}
-
-// Edad exacta (respetando mes/día). La verdad sobre menor/adulto la decide el
-// servidor con fecha_nacimiento — nunca un flag que venga del cliente.
-function calcularEdad(fechaNacimiento: string, referencia: Date): number {
-    const nacimiento = new Date(fechaNacimiento);
-    let edad = referencia.getFullYear() - nacimiento.getFullYear();
-    const m = referencia.getMonth() - nacimiento.getMonth();
-    if (m < 0 || (m === 0 && referencia.getDate() < nacimiento.getDate())) {
-        edad--;
-    }
-    return edad;
 }
 
 // === Validación de datos personales ===

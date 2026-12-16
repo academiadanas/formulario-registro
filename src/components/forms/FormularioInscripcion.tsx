@@ -9,6 +9,9 @@ import { StepNavigation } from '@/components/ui/StepNavigation';
 import { ESTADOS_USA, FILE_CONFIG, ACADEMIA_INFO } from '@/lib/constants';
 import { uploadFile, UploadError } from '@/lib/upload-file';
 import { guardarConfirmacion } from '@/lib/confirmacion-inscripcion';
+// Misma función que usa /api/registro: la verdad la decide el servidor con
+// fecha_nacimiento; aquí solo se usa para la validación cruzada del paso 3.
+import { calcularEdad } from '@/lib/edad';
 import { CatalogosAgrupados, CursoOption } from '@/types';
 
 const TOTAL_STEPS = 6;
@@ -25,17 +28,6 @@ const NOMBRES_DOCUMENTOS: Record<string, string> = {
   acta_nacimiento: 'Acta de Nacimiento',
   comprobante_domicilio: 'Comprobante de Domicilio',
 };
-
-// Edad exacta (respetando mes/día) entre la fecha de nacimiento y `referencia`.
-// El servidor tiene su propia copia en /api/registro: la verdad la decide él
-// con fecha_nacimiento; aquí solo se usa para la validación cruzada del paso 3.
-function calcularEdad(fechaNacimiento: string, referencia: Date): number {
-  const nacimiento = new Date(fechaNacimiento);
-  let edad = referencia.getFullYear() - nacimiento.getFullYear();
-  const m = referencia.getMonth() - nacimiento.getMonth();
-  if (m < 0 || (m === 0 && referencia.getDate() < nacimiento.getDate())) edad--;
-  return edad;
-}
 
 function construirMensajeErrorSubida(err: unknown): string {
   if (!(err instanceof UploadError)) {
